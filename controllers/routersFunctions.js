@@ -1,5 +1,5 @@
 import { posts } from "../data/ricettePosts.js";
-import { idCheck, idGenerator, OBJcheck, slugGenerator } from "../functions/function.js";
+import { idCheck, idGenerator, validator, slugGenerator } from "../functions/function.js";
 import { defaultOBJ } from "../data/ricettePosts.js";
 
 
