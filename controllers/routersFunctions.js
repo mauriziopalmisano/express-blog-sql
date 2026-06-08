@@ -1,0 +1,140 @@
+import { posts } from "../data/ricettePosts.js";
+import { idCheck, idGenerator, OBJcheck, slugGenerator } from "../functions/function.js";
+import { defaultOBJ } from "../data/ricettePosts.js";
+
+
+/*---------------------------------------------------------------------
+INDEX
+---------------------------------------------------------------------*/
+export function index(request, response) {
+    const { tag, maxPrepTime } = request.query;
+    const maxPrepTimeChecked = Number(maxPrepTime.trim());
+    let filtredPosts = [...posts];
+    if (tag !== undefined) {
+        const searchTag = tag.toLowerCase();
+        filtredPosts = filtredPosts.filter(post => post.tags.map(tag => tag.toLowerCase()).includes(searchTag));
+    }
+    if (!isNaN(maxPrepTimeChecked)) {
+        filtredPosts = filtredPosts.filter(post => post.prep_time <= maxPrepTimeChecked);
+    }
+    if (!filtredPosts || filtredPosts.length === 0) {
+        response
+            .status(404)
+            .json({
+                error: "nessun post é stato trovato",
+                result: null
+            });
+        return
+    }
+    response.json({
+        error: null,
+        result: filtredPosts
+    });
+
+}
+
+
+
+/*---------------------------------------------------------------------
+SHOW
+---------------------------------------------------------------------*/
+export function show(request, response) {
+    /* const id = Number(request.params.id.trim());
+    if (!idCheck(id)) {
+        response
+            .status(400)
+            .json({
+                error: "l'ID passato non é valido, Deve essere un numero intero maggiore di zero.",
+                result: null
+            });
+        return
+    }; */
+    response.json({
+        error: null,
+        result: request.postfound
+    });
+}
+
+
+
+/*---------------------------------------------------------------------
+STORE
+---------------------------------------------------------------------*/
+export function store(request, response) {
+
+    const newPost = { ...defaultOBJ, ...request.body, id: idGenerator(), slug: slugGenerator(receivedData), created_at: new Date().toISOString()}
+    posts.push(newPost);
+    response
+        .status(201)
+        .json({
+            message: 'Post aggiunto con successo',
+            result: posts
+        });
+}
+
+
+
+/*---------------------------------------------------------------------
+UPDATE
+---------------------------------------------------------------------*/
+export function update(request, response) {
+    /*const id = Number(request.params.id);
+    if (!idCheck(id)) {
+        response
+            .status(400)
+            .json({
+                error: "l'ID passato non é valido, Deve essere un numero intero maggiore di zero.",
+                result: null
+            });
+        return
+    }; */
+    
+    const updatedPost = { ...request.postfound, ...request.body };
+    if (post.title !== updatedPost.title){
+        updatedPost.slug = slugGenerator(updatedPost);
+    }
+    posts.splice(postIndex, 1, updatedPost);
+    response
+        .json({
+            error: null,
+            result: 'il post é stato aggiornato con successo'
+        });
+}
+
+
+
+
+
+/*---------------------------------------------------------------------
+MODIFY
+---------------------------------------------------------------------*/
+export function modify(request, response) {
+    //const id = Number(request.params.id);
+    const slug = request.params.slug.trim();
+    response.json(`richiesta di modificare parti del post con lo slug ${slug}`);
+}
+
+
+
+
+/*---------------------------------------------------------------------
+DESTROY
+---------------------------------------------------------------------*/
+export function destroy(request, response) {
+/*     const id = Number(request.params.id);
+    if (!idCheck(id)) {
+        response
+            .status(400)
+            .json({
+                error: "l'ID passato non é valido, Deve essere un numero intero maggiore di zero.",
+                result: null
+            });
+        return
+    }; */
+    posts.splice(request.postIndex, 1);
+    response
+        .json({
+            error: null,
+            result: 'il post é stato eliminato con successo'
+        });
+}

@@ -1,0 +1,23 @@
+{
+  "name": "express-blog-api-crud",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "watch": "node --watch --env-file=.env server.js"
+  },
+  "keywords": [],
+  "author": "Luigi Pirandello",
+  "license": "ISC",
+  "packageManager": "pnpm@10.33.2",
+  "type": "module",
+  "dependencies": {
+    "@langchain/anthropic": "^1.4.0",
+    "express": "^5.2.1",
+    "langchain": "^1.4.2",
+    "mysql2": "^3.22.5",
+    "nodemailer": "^8.0.9",
+    "zod": "^4.4.3"
+  }
+}
