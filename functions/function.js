@@ -2,7 +2,7 @@ import { defaultOBJReceived, posts } from "../data/ricettePosts.js";
 
 
 export const idCheck = (id) => {
-    return typeof id === "number" && !isNaN(id) && id > 0;
+    return typeof id === "number" && !Number.isNaN(id) && id > 0;
 }
 
 const keyValidator = (obj) => {

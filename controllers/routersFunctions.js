@@ -10,7 +10,7 @@ INDEX
 export async function index(request, response) {
 
     let queryIndex = `
-    select title, content, image
+    select id, title, content, image
     from posts
     `
     const queryParams = [];
@@ -49,15 +49,15 @@ export async function index(request, response) {
     try {
 
         const [result] = await connection.execute(queryIndex, queryParams);
-        
-        if (result.length === 0){
+
+        if (result.length === 0) {
             response
                 .status(404)
                 .json({
                     error: "nessun post é stato trovato",
                     result: null
-                    });
-                return
+                });
+            return
         }
         response.json({
             error: null,
@@ -79,7 +79,7 @@ export async function index(request, response) {
 /*---------------------------------------------------------------------
 SHOW
 ---------------------------------------------------------------------*/
-export function show(request, response) {
+export async function show(request, response) {
     /* const id = Number(request.params.id.trim());
     if (!idCheck(id)) {
         response
@@ -90,10 +90,37 @@ export function show(request, response) {
             });
         return
     }; */
-    response.json({
-        error: null,
-        result: request.postfound
-    });
+    try{
+        const id = request.validatedId;
+        const queryShow = `
+            select title, content, image
+            from posts p
+            where p.id = ?`;
+
+        const [result] = await connection.execute(queryShow, [id]);
+        
+        if (result.length === 0) {
+            response
+            .status(404)
+            .json({
+                error: 'il post non esiste',
+                result: null
+            });
+            return
+        }
+        const post = result[0];
+        response.json({
+            error: null,
+            result: post
+        });
+    } catch (error) {
+        response
+            .status(500)
+            .json({
+            error: 'errore nella richiesta',
+            result: null
+        });
+    }
 }
 
 

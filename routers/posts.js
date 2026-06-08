@@ -12,14 +12,14 @@ const router = express.Router();
 
 router.get('/', index);
 //router.get('/:id', show);
-router.get('/:slug', [paramsRouter,show]);
+router.get('/:id', [paramsRouter,show]);
 router.post('/', [objCheck, store]);
 //router.put('/:id', update);
-router.put('/:slug', [paramsRouter, objCheck, update]);
+router.put('/:id', [paramsRouter, objCheck, update]);
 //router.patch('/:id', modify);
-router.patch('/:slug', [paramsRouter, modify]);
+router.patch('/:id', [paramsRouter, modify]);
 //router.delete('/:id', destroy);
-router.delete('/:slug', [paramsRouter, destroy]);
+router.delete('/:id', [paramsRouter, destroy]);
 
 
 

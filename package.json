@@ -5,8 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "watch": "node --watch --env-file=.env server.js",
-    "connect": "node --env-file=.env data/db_connection.js"
+    "watch": "node --watch --env-file=.env server.js"
   },
   "keywords": [],
   "author": "Luigi Pirandello",
