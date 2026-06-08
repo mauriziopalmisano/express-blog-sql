@@ -90,7 +90,7 @@ export async function show(request, response) {
             });
         return
     }; */
-    try{
+    try {
         const id = request.validatedId;
         const queryShow = `
             select title, content, image
@@ -98,14 +98,14 @@ export async function show(request, response) {
             where p.id = ?`;
 
         const [result] = await connection.execute(queryShow, [id]);
-        
+
         if (result.length === 0) {
             response
-            .status(404)
-            .json({
-                error: 'il post non esiste',
-                result: null
-            });
+                .status(404)
+                .json({
+                    error: 'il post non esiste',
+                    result: null
+                });
             return
         }
         const post = result[0];
@@ -117,9 +117,9 @@ export async function show(request, response) {
         response
             .status(500)
             .json({
-            error: 'errore nella richiesta',
-            result: null
-        });
+                error: 'errore nella richiesta',
+                result: null
+            });
     }
 }
 
@@ -188,7 +188,7 @@ export function modify(request, response) {
 /*---------------------------------------------------------------------
 DESTROY
 ---------------------------------------------------------------------*/
-export function destroy(request, response) {
+export async function destroy(request, response) {
     /*     const id = Number(request.params.id);
         if (!idCheck(id)) {
             response
@@ -199,10 +199,32 @@ export function destroy(request, response) {
                 });
             return
         }; */
-    posts.splice(request.postIndex, 1);
-    response
-        .json({
-            error: null,
-            result: 'il post é stato eliminato con successo'
-        });
+
+    try {
+        const id = request.validatedId;
+        const queryDestroyTag = `
+        delete from post_tag 
+        where post_id = ?;`
+        const queryDestroyPost = `
+        delete from posts 
+        where id = ?;`
+        await connection.beginTransaction();
+        await connection.execute(queryDestroyTag, [id]);
+        const [result] = await connection.execute(queryDestroyPost, [id]);
+        await connection.commit();
+        response
+            .json({
+                error: null,
+                result: 'il post é stato eliminato con successo'
+            });
+    } catch (error) {
+        response
+            .status(500)
+            .json({
+                error: "errore durante l'eliminazione:"+ error,
+                result: null
+            });
+    }
+
+    //posts.splice(request.postIndex, 1);
 }
