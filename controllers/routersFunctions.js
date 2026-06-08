@@ -1,36 +1,77 @@
 import { posts } from "../data/ricettePosts.js";
 import { idCheck, idGenerator, validator, slugGenerator } from "../functions/function.js";
 import { defaultOBJ } from "../data/ricettePosts.js";
+import { connection } from "../data/db_connection.js";
 
 
 /*---------------------------------------------------------------------
 INDEX
 ---------------------------------------------------------------------*/
-export function index(request, response) {
-    const { tag, maxPrepTime } = request.query;
-    const maxPrepTimeChecked = Number(maxPrepTime.trim());
-    let filtredPosts = [...posts];
+export async function index(request, response) {
+
+    let queryIndex = `
+    select title, content, image
+    from posts
+    `
+    const queryParams = [];
+    const { tag } = request.query;
     if (tag !== undefined) {
         const searchTag = tag.toLowerCase();
+        queryIndex = `
+        select  title, content, image
+        from posts p
+        join post_tag pt
+        on pt.post_id = p.id
+        join tags t
+        on t.id = pt.tag_id
+        where t.label = ?;
+        `
+        queryParams.push(searchTag);
+    }
+
+    /* 
+    const maxPrepTimeChecked = Number(maxPrepTime.trim());
+    let filtredPosts = [...posts];
         filtredPosts = filtredPosts.filter(post => post.tags.map(tag => tag.toLowerCase()).includes(searchTag));
-    }
-    if (!isNaN(maxPrepTimeChecked)) {
-        filtredPosts = filtredPosts.filter(post => post.prep_time <= maxPrepTimeChecked);
-    }
-    if (!filtredPosts || filtredPosts.length === 0) {
+        }
+        if (!isNaN(maxPrepTimeChecked)) {
+            filtredPosts = filtredPosts.filter(post => post.prep_time <= maxPrepTimeChecked);
+            }
+            if (!filtredPosts || filtredPosts.length === 0) {
+                response
+                .status(404)
+                .json({
+                    error: "nessun post é stato trovato",
+                    result: null
+                    });
+                    return
+                    } */
+    try {
+
+        const [result] = await connection.execute(queryIndex, queryParams);
+        
+        if (result.length === 0){
+            response
+                .status(404)
+                .json({
+                    error: "nessun post é stato trovato",
+                    result: null
+                    });
+                return
+        }
+        response.json({
+            error: null,
+            result: result
+        });
+
+    } catch (error) {
         response
-            .status(404)
+            .status(500)
             .json({
-                error: "nessun post é stato trovato",
+                error: "nope",
                 result: null
             });
-        return
     }
-    response.json({
-        error: null,
-        result: filtredPosts
-    });
-
 }
 
 
@@ -62,7 +103,7 @@ STORE
 ---------------------------------------------------------------------*/
 export function store(request, response) {
 
-    const newPost = { ...defaultOBJ, ...request.body, id: idGenerator(), slug: slugGenerator(receivedData), created_at: new Date().toISOString()}
+    const newPost = { ...defaultOBJ, ...request.body, id: idGenerator(), slug: slugGenerator(receivedData), created_at: new Date().toISOString() }
     posts.push(newPost);
     response
         .status(201)
@@ -88,9 +129,9 @@ export function update(request, response) {
             });
         return
     }; */
-    
+
     const updatedPost = { ...request.postfound, ...request.body };
-    if (post.title !== updatedPost.title){
+    if (post.title !== updatedPost.title) {
         updatedPost.slug = slugGenerator(updatedPost);
     }
     posts.splice(postIndex, 1, updatedPost);
@@ -121,16 +162,16 @@ export function modify(request, response) {
 DESTROY
 ---------------------------------------------------------------------*/
 export function destroy(request, response) {
-/*     const id = Number(request.params.id);
-    if (!idCheck(id)) {
-        response
-            .status(400)
-            .json({
-                error: "l'ID passato non é valido, Deve essere un numero intero maggiore di zero.",
-                result: null
-            });
-        return
-    }; */
+    /*     const id = Number(request.params.id);
+        if (!idCheck(id)) {
+            response
+                .status(400)
+                .json({
+                    error: "l'ID passato non é valido, Deve essere un numero intero maggiore di zero.",
+                    result: null
+                });
+            return
+        }; */
     posts.splice(request.postIndex, 1);
     response
         .json({
